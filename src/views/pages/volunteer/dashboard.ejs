@@ -1,0 +1,67 @@
+<div class="container mx-auto px-4 py-6">
+	<h1 class="text-2xl font-bold mb-4">Volunteer Tasks</h1>
+
+	<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+		<div class="p-4 bg-white shadow rounded">
+			<p class="text-sm text-gray-500">Tasks Assigned</p>
+			<p class="text-2xl font-semibold"><%= (tasks||[]).length %></p>
+		</div>
+		<div class="p-4 bg-white shadow rounded">
+			<p class="text-sm text-gray-500">Completed</p>
+			<p class="text-2xl font-semibold"><%= (tasks||[]).filter(t=>t.status==='completed').length %></p>
+		</div>
+		<div class="p-4 bg-white shadow rounded">
+			<p class="text-sm text-gray-500">Pending</p>
+			<p class="text-2xl font-semibold"><%= (tasks||[]).filter(t=>t.status!=='completed').length %></p>
+		</div>
+		<div class="p-4 bg-white shadow rounded">
+			<p class="text-sm text-gray-500">Overdue</p>
+			<p class="text-2xl font-semibold">
+				<% var now=new Date(); %>
+				<%= (tasks||[]).filter(t=>t.status!=='completed' && t.deadline && new Date(t.deadline) < now).length %>
+			</p>
+		</div>
+		<div class="p-4 bg-white shadow rounded">
+			<p class="text-sm text-gray-500">Warned</p>
+			<p class="text-2xl font-semibold"><%= (tasks||[]).filter(t=>t.warned===true).length %></p>
+		</div>
+	</div>
+
+	<div class="p-4 bg-white shadow rounded mb-6">
+		<h2 class="font-semibold mb-2">Task List</h2>
+		<table class="w-full text-sm">
+			<thead>
+				<tr class="text-left">
+					<th class="py-2">Title</th>
+					<th class="py-2">Status</th>
+					<th class="py-2">Deadline</th>
+					<th class="py-2">Assigned</th>
+				</tr>
+			</thead>
+			<tbody>
+				<% (tasks||[]).forEach(function(t){ 
+				   const overdue = t.status !== 'completed' && t.deadline && new Date(t.deadline) < new Date();
+				%>
+				<tr class="border-t">
+				  <td class="py-2">
+				    <div class="font-medium"><%= t.title %></div>
+				    <% if (t.description) { %><div class="text-gray-500 text-xs"><%= t.description %></div><% } %>
+				  </td>
+				  <td class="py-2">
+				    <span class="px-2 py-0.5 rounded text-white <%= t.status==='completed' ? 'bg-green-600' : (overdue ? 'bg-red-600' : 'bg-yellow-600') %>">
+				      <%= overdue ? 'overdue' : t.status %>
+				    </span>
+				  </td>
+				  <td class="py-2"><%= t.deadline ? new Date(t.deadline).toLocaleDateString() : '-' %></td>
+				  <td class="py-2"><%= new Date(t.createdAt).toLocaleString() %></td>
+				</tr>
+				<% }) %>
+			</tbody>
+		</table>
+	</div>
+
+	<div class="p-4 bg-white shadow rounded">
+		<h2 class="font-semibold mb-2">Progress</h2>
+		<p class="text-sm text-gray-500">Charts coming soon...</p>
+	</div>
+</div>
